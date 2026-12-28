@@ -17,6 +17,13 @@ cp -R build_macos/RelWithDebInfo/speechmatics-caption-obs.plugin \
   ~/Library/Application\ Support/obs-studio/plugins/
 ```
 
+## 시험이 끝나면 OBS에서 플러그인을 제거한다
+
+David는 이 플러그인을 실제로 쓰지 않는다(David, 2026-12-27: "모든테스트가 끝나면 플러그인은 obs에서 제거할것. 실제 사용하지 않아요"). OBS 설치는 시험용이다.
+
+- 모든 시험이 끝나면 `~/Library/Application Support/obs-studio/plugins/speechmatics-caption-obs.plugin`을 제거하고, 제거한 것을 보고한다.
+- 지우는 것은 이 플러그인 하나뿐이다. 같은 폴더의 다른 플러그인(Soniox, ElevenLabs, Deepgram 등)은 건드리지 않는다.
+
 ## Key Architecture
 
 - Single source file: `src/plugin-main.cpp`
