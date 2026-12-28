@@ -38,8 +38,8 @@
     },
     "name": "speechmatics-caption-obs",
     "displayName": "Speechmatics Captions for OBS",
-    "version": "0.3.1",
+    "version": "0.4.0",
     "author": "inseokko",
-    "website": "https://github.com/inseokko/speechmatics-caption-obs",
+    "website": "https://github.com/sapinfo/speechmatics-caption-obs",
     "email": "inseokko@example.com"
 }

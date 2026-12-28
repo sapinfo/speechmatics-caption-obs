@@ -14,13 +14,12 @@ Speechmatics RT API를 사용한 OBS Studio **실시간 자막 + 번역** 플러
 - **50개 이상 언어 지원**: 한국어, 영어, 일본어, 중국어, 스페인어, 프랑스어, 독일어 등
 - **높은 정확도**: Enhanced 모델로 최고 수준의 인식률 제공
 - **실시간 번역**: 다국어 동시 번역 지원
-- **유연한 설정**: 지연시간 vs 정확도 트레이드오프 조절 가능 (`max_delay`)
 
 ## 주요 기능
 
 - **실시간 음성→텍스트** (Speechmatics RT Enhanced 모델)
-- **실시간 번역** — 말하는 즉시 번역된 자막이 함께 표시 (한↔영, 한↔일, 한↔중 등 7개 언어)
-- **레이턴시/사일런스 세분화 제어** — Max Delay, Max Delay Mode, End-of-Utterance Silence Trigger
+- **실시간 번역** — 말하는 즉시 번역된 자막이 함께 표시 (한↔영, 영↔일 등 영어와 다른 언어 사이)
+- **발화 단위 자막** — 말이 끝나는 무음 길이와 자막 유지 시간을 조절
 - **텍스트 스타일 커스터마이징** — 폰트, 색상, 외곽선, 그림자, 너비, 줄바꿈
 - **모든 속성에 상세 툴팁 제공** — 마우스 호버 시 사용 시나리오별 권장값 표시
 - 단축키 지원 (Properties 열지 않고 시작/중지)
@@ -52,23 +51,20 @@ Speechmatics는 **신용카드 등록 없이** 무료로 시작할 수 있습니
 
 | 플랫폼 | 파일 |
 |--------|------|
-| macOS (Apple Silicon) | `speechmatics-caption-obs-0.1.0-macos-arm64.tar.xz` |
-| macOS (Intel) | 소스에서 빌드 (아래 참조) |
-| Windows | `speechmatics-caption-obs-0.1.0-windows-x64.zip` |
-| Linux (Ubuntu) | `speechmatics-caption-obs-0.1.0-x86_64-linux-gnu.deb` |
+| macOS (Apple Silicon) | `speechmatics-caption-obs-x.x.x-macos-arm64.pkg` |
+| macOS (Intel) | `speechmatics-caption-obs-x.x.x-macos-x86_64.pkg` |
+| Windows | `speechmatics-caption-obs-x.x.x-windows-x64.zip` |
+| Linux (Ubuntu) | `speechmatics-caption-obs-x.x.x-x86_64-linux-gnu.deb` |
 
-> **Intel Mac 사용자**: Apple Silicon용 바이너리는 Rosetta 2로 실행 가능합니다. 네이티브 빌드가 필요한 경우 아래 소스 빌드 섹션을 참조하세요.
+> Windows와 Linux 파일은 [0.3.1](../../releases/tag/0.3.1)이 최신입니다.
 
 ### 3. 설치
 
 <details>
 <summary><b>macOS</b></summary>
 
-1. `speechmatics-caption-obs-x.x.x-macos-arm64.zip` 다운로드 후 압축 해제
-2. OBS 메뉴 → **File** → **Show Settings Folder** 클릭
-3. 열린 폴더에서 **plugins** 폴더로 이동
-4. `speechmatics-caption-obs.plugin` 을 **plugins** 폴더에 복사
-5. OBS Studio 재시작
+1. 내 Mac에 맞는 `.pkg` 파일을 내려받아 실행
+2. OBS Studio 재시작
 
 **제거:** OBS 메뉴 → **File** → **Show Settings Folder** → **plugins** 폴더에서 `speechmatics-caption-obs.plugin` 삭제
 </details>
@@ -76,12 +72,21 @@ Speechmatics는 **신용카드 등록 없이** 무료로 시작할 수 있습니
 <details>
 <summary><b>Windows</b></summary>
 
-1. `speechmatics-caption-obs-x.x.x-windows-x64.zip` 다운로드 후 압축 해제
-2. 내용물을 아래 경로로 복사:
+1. OBS Studio 종료
+2. `speechmatics-caption-obs-x.x.x-windows-x64.zip` 다운로드 후 압축 해제
+3. 압축을 풀면 나오는 `speechmatics-caption-obs` 폴더를 통째로 아래 경로에 복사 (폴더가 없으면 생성):
    ```
-   %APPDATA%\obs-studio\plugins\speechmatics-caption-obs\
+   C:\ProgramData\obs-studio\plugins\
    ```
-3. OBS Studio 재시작
+   최종 구조:
+   ```
+   C:\ProgramData\obs-studio\plugins\speechmatics-caption-obs\bin\64bit\speechmatics-caption-obs.dll
+   C:\ProgramData\obs-studio\plugins\speechmatics-caption-obs\data\locale\en-US.ini
+   ```
+   > `ProgramData`는 숨김 폴더입니다. 탐색기 주소창에 `C:\ProgramData` 를 직접 입력하세요.
+4. OBS Studio 실행 → 소스 **+** 목록에 **Speechmatics Captions** 가 보이면 설치 완료
+
+**제거:** `C:\ProgramData\obs-studio\plugins\speechmatics-caption-obs` 폴더 삭제
 </details>
 
 <details>
@@ -101,27 +106,22 @@ sudo dpkg -i speechmatics-caption-obs-x.x.x-x86_64-linux-gnu.deb
    - **Speechmatics API Key** 입력
    - **Audio Source** 에서 마이크 선택 (예: Mic/Aux)
    - **Language** 선택
-   - (선택) **Enable Translation** 체크 후 번역 대상 언어 선택
+   - (선택) **Display Mode**를 Translation 또는 Both로 바꾸고 **Translate To** 선택
+     (Speechmatics 번역은 영어와 다른 언어 사이만 지원합니다. 한국어 → 일본어는 되지 않습니다)
 3. **Start Caption** 클릭
 4. 마이크에 말하면 실시간 자막이 화면에 표시됩니다!
 
 > 모든 속성에 마우스를 올리면 상세 툴팁이 표시됩니다. 권장값과 사용 시나리오를 참고하세요.
 
-### 자막 타이밍 튜닝 (v0.2.0+)
-
-자막의 출력 속도와 분할 방식을 세밀하게 조절할 수 있습니다.
+### 자막 타이밍 조절
 
 | 속성 | 범위 | 기본값 | 설명 |
 |------|------|--------|------|
-| **Max Delay** | 0.7 ~ 20.0초 | 2.0 | 최종 자막 출력까지의 최대 대기 시간 (낮을수록 빠름) |
-| **Max Delay Mode** | flexible / fixed | flexible | 단어 경계 보호 여부 (flexible: 단어 보호 / fixed: 칼같이 자름) |
-| **End-of-Utterance Silence** | 0.0 ~ 2.0초 | 0.0 (off) | 이 시간만큼 무음 시 발화 단위로 마감. 0이면 비활성 |
+| **End-of-Utterance Silence** | 0.0 ~ 2.0초 | 0.5 | 이 시간만큼 말이 없으면 한 발화로 마감. 0이면 끔 |
+| **Caption Hold After Speech** | 0.0 ~ 15.0초 | 4.0 | 말이 끝난 뒤 자막을 화면에 남겨 두는 시간. 새로 말하면 바로 바뀜. 0이면 다음 발화까지 유지 |
 
-**시나리오별 권장값:**
-- 🎮 **게임 스트리밍 / 라이브**: Max Delay `1.0~1.5s`, EoU `0.0s`
-- 🎤 **강의 / 설교**: Max Delay `3.0~5.0s`, EoU `1.5~2.0s`
-- 💬 **대화 / Q&A**: Max Delay `2.0s`, EoU `0.5~0.8s`
-- 📝 **받아쓰기 / 받아적기**: Max Delay `2.0s`, EoU `0.4~0.6s`
+- **라이브 자막, 대화**: End-of-Utterance `0.5~0.8초`
+- **강의, 설교**: End-of-Utterance `0.8~1.2초`
 
 ### 단축키
 
@@ -138,7 +138,7 @@ sudo dpkg -i speechmatics-caption-obs-x.x.x-x86_64-linux-gnu.deb
 
 - CMake 3.28+
 - Xcode 16+ (macOS) / Visual Studio 2022 (Windows) / GCC 12+ (Linux)
-- OpenSSL (macOS: `brew install openssl`)
+- OpenSSL 개발 패키지 (Linux만. macOS와 Windows는 OBS에 포함된 mbedTLS 사용)
 
 ### macOS
 
